@@ -1,5 +1,6 @@
 \documentclass{article}
 \usepackage[ngerman]{babel}
+\usepackage{csquotes}
 
 \title{\textbf{Abgabe 1 Gruppe 34}}
 \author{Liesa Bunte - Greta Oberdiek - Magnus Jander} 
@@ -9,20 +10,81 @@
 	\subsection{}
 	Import in Tabellenkalkulation durch Erstellen einer neuen Arbeitsmappe in Excel und anschließender Nutzung der Funktion \textit{Daten/ aus Text oder CSV}, wobei durch die Filterfunktion nur die Daten für Gruppe 34 importiert wurden. 
 	\\Spalte J musste händisch angepasst werden, da die Zahlen als Text erkannt wurden.
-	\\Berechnung des höchsten Mittelwerts mit der \textit{MAX} Funktion, Umwandlung in Celsius nach der Formel $°C = (°F-32)/1.8$  \footnote{https://studyflix.de/ingenieurwissenschaften/fahrenheit-5763}. 
+	\\Berechnung des höchsten Mittelwerts mit der \textit{MAX} Funktion, Umwandlung in Celsius nach der Formel $^\circ C = (^\circ F-32)/1.8$  \footnote{https://studyflix.de/ingenieurwissenschaften/fahrenheit-5763}. 
 	\\
 	\\Finale Formel: =(MAX(J:J)-32)*1/1,8
 	\\Ergebnis: 28,33333333
 	
-	\subsection{
-	}
+	\subsection{}
+	Der Datensatz wurde in eine Datenbank mit 3 Tabellen aufgeteilt\:
+	\\
+	\\ \textbf{Stationen} (\underline{station\#}, gruppe)
+	\\ \textbf{Tagesdaten} (\underline{date\#}, day\_of\_year, day\_of\_week, month\_of\_year, precipitation, windspeed, min\_temperature, average\_temperature, max\_temperature)
+	\\\textbf{Verleih} (\underline{station\#}, \underline{date\#}, count) 
+	\\
+	\\ Diese Aufteilung erfolgte mit dem Gedanken, dass Stationsinformationen von der Station, Wetter und Kalenderinformationen vom Datum und die Anzahl der ausgeliehenen Fahrräder sowohl vom Datum als auch von der Station abhängen.  
 	
-	
+	\newpage
+	\subsection{}
+	\textbf{Erstellung der Datenbank in SQLite:}
+	\\
+	\\ CREATE DATABASE fahrradverleih;
+	\\ PRAGMA foreign\_keys = ON;
+	\\
+	\\\textbf{Tabellen:} 
+	\\ Stationen: CREATE TABLE Stationen ( station TEXT NOT NULL PRIMARY KEY, gruppe INTEGER);
+	\\ Tagesdaten: CREATE TABLE Tagesdaten (date TEXT NOT NULL PRIMARY KEY, day\_of\_year INTEGER, day\_of\_week INTEGER, month\_of\_year INTEGER, precipitation REAL, windspeed REAL, min\_temperature REAL, average\_temperature REAL, max\_temperature REAL);
+	\\ Verleih: CREATE TABLE verleih (station TEXT NOT NULL, date TEXT NOT NULL, count INTEGER, PRIMARY KEY (station, date), FOREIGN KEY (station) REFERENCES Stationen(station), FOREIGN KEY (date) REFERENCES Tagesdaten(date));
+	\\
+	\\ \textbf{Import der Datensätze:}
+	\\ Das in Aufgabe 1.2 beschriebene Datenbankschema wurde parallel in einer Kopie der Exceldatei des Datensatzes umgesetzt, in dieser Aufgabe wurden die einzelnen Tabellenblätter vorher als CSV-Dateien exportiert, um in die SQLite Datenbank eingefügt zu werden. CSV Dateien mussten bezüglich Attributsreihenfolge und Titelzeile leicht angepasst werden, zudem musste das Semikolon als Trennzeichen manuell mit .seperator \enquote*{;}  festgelegt werden.
+	\\ .import --csv stationen.csv stationen
+	\\ .import --csv Tagesdaten.csv tagesdaten
+	\\ .import --csb Verleih.csv verleih
+	\\
+	\\\textbf{Bereinigung der fehlenden Daten}
+	\\Um Verzerrungen des Datensatzes zu verhindern wurden die fehlenden Daten, die im ursprünglichen Datensatz mit NA bezeichnet wurden, mithilfe einfacher UPDATE Funktionen durch das SQL-Konforme NULL ersetzt. 
+	\\
+	\\UPDATE tagesdaten
+	\\SET precipitation = NULL
+	\\WHERE precipitation = 'NA';
+	\\
+	\\UPDATE tagesdaten
+	\\SET windspeed = NULL
+	\\WHERE windspeed = 'NA';
+	\\
+	\\UPDATE tagesdaten
+	\\SET min\_temperature = NULL
+	\\WHERE min\_temperature = 'NA';
+	\\
+	\\UPDATE tagesdaten
+	\\SET average\_temperature = NULL
+	\\WHERE average\_temperature = 'NA';
+	\\
+	\\UPDATE tagesdaten
+	\\SET max\_temperature = NULL
+	\\WHERE max\_temperature = 'NA';
+	\\
+	\\UPDATE verleih
+	\\SET count = NULL
+	\\WHERE count = 'NA';
+	\\
+	\subsection{}
+	Bei Aufgabe 1.4 wurde das Schema aus Aufgabe 1.1 übernommen und in SQLite übersetzt. Die Anwendung der MAX Funktion konnte nach kurzer Recherche\footnote{https://www.sqlitetutorial.net/sqlite-max/} syntaktisch in SQL übertragen werden.
+	\\
+	\\SELECT (MAX(average\_temperature)-32)*1.0/1.8
+	\\FROM tagesdaten; 
+	\\
+	\\Ergebnis: 
+	\\(MAX(average\_temp...
+	\\--------------------
+	\\28.333333333333332
+
 	
 	\section{Aufgabe 2}
 	\subsection{}
 	Repository wurde unter dem Namen \textit{COMET\_Abgabe1\_Gruppe34} erstellt. 
-	\\Commited auf Branch: master
+	\\Commited auf Branch: main
 	\\Hash: 25c99037568902b6da048c0ad3535edaa001e3e1
 	\subsection{}
 	Wir haben Aufgabe 1 bearbeitet.  Dafür haben wir eine section für Aufgabe 1  und eine section für Aufgabe 2 erstellt. Zu den jeweiligen Aufgaben haben wir mehrere subjections hinzugefügt. 
@@ -33,5 +95,8 @@
 	\subsection{}
 	 
 	\subsection{}
+	
+	\section{KI Nutzung}
+	Die KI ChatGPT 6.1 Terra wurde über das BIKI Portal mit dem nachfolgendem Prompt benutzt, um eine anfängliche Projektübersicht zu erstellen. "Betrachte die angefügten Dateien\footnote{Die Vorlesungsfolien des Blocks 1 und 2, sowie das Aufgabenblatt}. Vergleich das Aufgabenblatt mit den Vorlesungsfolien und erstelle ein Glossar über die relevanten Themen für jede Aufgabe und auf welchen Seiten sie in welcher Vorlesung zu finden sind. Füge keine eigenen Informationen hinzu und gebe auf keinen Fall Lösungsansätze, deine Aufgabe ist strikt die in den Aufgaben genannten Vorgänge in den Folien zu suchen und anzugeben, auf welchen Seiten diese jeweils beschrieben werden. Gib jeweils Vorlesung und Seitenzahl an."
 	
 \end{document}
